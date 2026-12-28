@@ -1,21 +1,19 @@
-import mysql from "mysql2/promise";
-import config from "./config.js";
+import { Sequelize } from "sequelize";
 
-const db = mysql.createPool({
-  ...config.database,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
+const sequelize = new Sequelize("taskora", "root", "", {
+  host: "localhost",
+  dialect: "mysql",
+  logging: false,
 });
 
-db.getConnection((error, connection) => {
-  if (error) {
-    console.log("MySQL Connection Error:", error);
-    return;
+export const connectToDB = async () => {
+  try {
+    await sequelize.authenticate();
+    console.log("Database connected successfully!");
+  } catch (err) {
+    console.log("Database connection failed:", err.message);
+    throw err;
   }
+};
 
-  console.log("MySQL Connected Successfully!");
-  connection.release();
-});
-
-export default db;
+export default sequelize;
