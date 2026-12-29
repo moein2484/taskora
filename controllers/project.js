@@ -46,7 +46,6 @@ const deleteProject = async (req, res, next) => {
     result,
   });
 };
-
 const updateProject = async (req, res) => {
   const { projectId } = req.params;
   const project = await Project.findByPk(projectId);

@@ -1,0 +1,83 @@
+import { Project, Task } from "../models/index.js";
+import AppError from "../utils/AppError.js";
+import {
+  createTaskSchema,
+  updateTaskSchema,
+} from "../validators/taskValidator.js";
+
+const createTask = async (req, res, next) => {
+  const { title, description, status, priority, due_date, project_id } =
+    await createTaskSchema.validate(req.body, {
+      abortEarly: false,
+      stripUnknown: true,
+    });
+  const project = await Project.findByPk(project_id);
+  if (!project) {
+    return res.status(404).json({ message: "پروژه یافت نشد" });
+  }
+  if (project.user_id !== req.user.id) {
+    return res
+      .status(403)
+      .json({ message: "شما اجازه دسترسی به این پروژه را ندارید" });
+  }
+  const task = await Task.create({
+    title,
+    description,
+    status,
+    priority,
+    due_date,
+    project_id,
+    assignee_id: req.user.id,
+  });
+  return res.status(201).json({ message: "تسک شما با موفقیت ساخته شد", task });
+};
+const getTasksByProject = async (req, res, next) => {
+  const { projectId } = req.params;
+  console.log({projectId})
+  const project = await Project.findByPk(projectId);
+  if (!project) {
+    return res.status(404).json({ message: "پروژه یافت نشد" });
+  }
+  if (project.user_id !== req.user.id) {
+    return res
+      .status(403)
+      .json({ message: "شما اجازه دسترسی به این پروژه را ندارید" });
+  }
+  const tasks = await Task.findAll({ where: { project_id: projectId } });
+  return res
+    .status(200)
+    .json({ message: "تسک‌ها با موفقیت دریافت شدند", tasks });
+};
+const deleteTask = async (req, res, next) => {
+  const { id } = req.params;
+  const task = await Task.findOne({ where: { id } });
+  if (!task) {
+    throw new AppError("این تسک یاقت نشد", 409);
+  }
+  if (task.assignee_id != req.user.id) {   
+    throw new AppError("شما اجازه دسترسی به این تسک را ندارید", 403);
+  }
+  const result = await Task.destroy({ where: { id } });
+  return res.status(200).json({ message: "تسک‌ها با موفقیت حذف شد ", result });
+};
+const updatedTask = async (req, res, next) => {
+  const { id } = req.params;
+  const { title, description, status, priority, due_date } = await
+    updateTaskSchema.validate(req.body, {
+      abortEarly: false,
+      stripUnknown: true,
+    });
+  const task = await Task.findOne({ where: { id } });
+  if (!task) {
+    throw new AppError("این تسک یاقت نشد", 409);
+  }
+  if (task.assignee_id != req.user.id) {
+    throw new AppError("شما اجازه دسترسی به این تسک را ندارید", 403);
+  }
+  await task.update({ title, description, status, priority, due_date });
+  return res.status(200).json({
+    message: "تسک با موفقیت ویرایش شد",
+    task,
+  });
+};
+export { createTask, getTasksByProject, deleteTask ,updatedTask };
