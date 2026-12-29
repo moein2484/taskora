@@ -1,4 +1,4 @@
-import db from "../db.js";
+import { User } from "../models/index.js";
 import { verifyToken } from "../utils/auth.js";
 
 const getUser = async (req, res, next) => {
@@ -13,26 +13,23 @@ const getUser = async (req, res, next) => {
 
     const decodedToken = await verifyToken(token);
 
-    // دریافت اطلاعات کاربر
-    const [users] = await db.execute("SELECT * FROM users WHERE id = ?", [
-      decodedToken.id,
-    ]);
+    const user = await User.findByPk(decodedToken.id, {
+      attributes: {
+        exclude: ["password"],
+      },
+    });
 
-    if (!users.length) {
+    if (!user) {
       return res.status(401).json({
         message: "کاربر پیدا نشد",
       });
     }
 
-    // قرار دادن اطلاعات کاربر در Request
-    req.user = users[0];
+    req.user = user;
 
     next();
   } catch (error) {
-    return res.status(401).json({
-      message: "توکن نامعتبر یا منقضی شده است",
-      error,
-    });
+    next(error);
   }
 };
 
