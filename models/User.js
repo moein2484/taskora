@@ -62,8 +62,8 @@ User.init(
     modelName: "User",
     tableName: "users",
     timestamps: true,
-    paranoid: true,
-  }
+    // paranoid: true,
+  },
 );
 
 export default User;
