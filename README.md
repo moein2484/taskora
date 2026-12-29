@@ -4,7 +4,7 @@ REST API for a project and task management app, built with **Node.js, Express 5,
 
 **Frontend:** [taskora-front](https://github.com/moein2484/taskora-front), a Next.js client with a mock server that defines the full API contract.
 
-> **Status:** in active development. Authentication, projects and tasks work today. Comments, tags, team members and the dashboard are designed and on the [roadmap](#roadmap).
+> **Status:** in active development. Authentication, projects and tasks work today. Comments, tags, the team page and the dashboard are designed and on the [roadmap](#roadmap).
 
 ## Highlights
 
@@ -197,7 +197,7 @@ User-facing messages are in Persian.
 - [ ] Task and project details with related data
 - [ ] Filtering, sorting and pagination
 - [ ] Comments and tags
-- [ ] Project members and user roles
+- [ ] Team member list and profile editing
 - [ ] Activity log and dashboard statistics
 - [ ] Automated tests
 
