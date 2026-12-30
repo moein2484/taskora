@@ -43,7 +43,7 @@ const getTasksByProject = async (req, res, next) => {
       .status(403)
       .json({ message: "شما اجازه دسترسی به این پروژه را ندارید" });
   }
-  const tasks = await Task.findAll({ where: { project_id: projectId }  });
+  const tasks = await Task.findAll({ where: { project_id: projectId } });
   return res
     .status(200)
     .json({ message: "تسک‌ها با موفقیت دریافت شدند", tasks });
@@ -121,13 +121,27 @@ const getStatistics = async (req, res, next) => {
     statistics,
   });
 };
-
+const getTaskBackward = async (req, res, next) => {
+  const today = new Date().toISOString().slice(0, 10);
+  const taskBackward = await Task.findAll({
+    where: {
+      due_date: { [Op.lt]: today },
+      status: { [Op.ne]: "done" },
+    },
+    include: [
+      { model: User, as: "assignee", attributes: ["first_name", "last_name"] },
+    ],
+  });
+  return res.status(200).json({
+    taskBackward,
+  });
+};
 export {
-  
   createTask,
   getTasksByProject,
   deleteTask,
   updatedTask,
   getTaskStatistics,
   getStatistics,
+  getTaskBackward
 };
