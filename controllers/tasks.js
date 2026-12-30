@@ -82,18 +82,22 @@ const updatedTask = async (req, res, next) => {
   });
 };
 const getTaskStatistics = async (req, res, next) => {
-  const { period } = req.query;
+  const period = Number(req.query.period);
   const today = new Date();
   const pastDate = getPastDate(period);
   const futureDate = getFutureDate(period);
-  const tasks = await Task.findAll({
+  console.log({ today });
+  console.log({ futureDate });
+  const tasks = await Task.count({
+    attributes: ["due_date"],
+    group: ["due_date"],
+
     where: {
       assignee_id: req.user.id,
       due_date: {
         [Op.between]: [
           today.toISOString().slice(0, 10),
           futureDate.toISOString().slice(0, 10),
-          // pastDate.toISOString().slice(0, 10),
         ],
       },
     },
@@ -113,10 +117,9 @@ const getStatistics = async (req, res, next) => {
       assignee_id: req.user.id,
     },
   });
-
+  const statistics = [...taskStatistics, { status: "project", count: project }];
   return res.status(200).json({
-    taskStatistics,
-    project,
+    statistics,
   });
 };
 export {
