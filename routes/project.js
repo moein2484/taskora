@@ -12,9 +12,7 @@ projectRouter
   .route("/")
   .post(getUser, createProject)
   .get(getUser, getProjectUser);
-projectRouter
-  .route("/taskCount")
-  .get(getUser, getProjectTask);
+projectRouter.route("/taskCount").get(getUser, getProjectTask);
 projectRouter
   .route("/:projectId")
   .delete(getUser, deleteProject)

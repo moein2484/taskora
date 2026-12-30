@@ -1,4 +1,4 @@
-import { col, fn, Model } from "sequelize";
+import { col, fn, literal } from "sequelize";
 import { Project, Task } from "../models/index.js";
 import AppError from "../utils/AppError.js";
 import {
@@ -80,6 +80,10 @@ const getProjectTask = async (req, res) => {
       "title",
       "description",
       [fn("COUNT", col("tasks.id")), "taskCount"],
+      [
+        literal("COUNT(CASE WHEN tasks.status = 'done' THEN 1 END)"),
+        "doneCount",
+      ],
     ],
     include: [{ model: Task, as: "tasks", attributes: [] }],
     group: ["Project.id", "Project.title", "Project.description"],
