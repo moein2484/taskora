@@ -62,7 +62,7 @@ Task.init(
     modelName: "Task",
     tableName: "tasks",
     timestamps: true,
-    paranoid: true,
+    // paranoid: true,
   }
 );
 

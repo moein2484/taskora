@@ -45,7 +45,7 @@ Tag.init(
     modelName: "Tag",
     tableName: "tags",
     timestamps: true,
-    paranoid: true,
+    // paranoid: true,
   }
 );
 

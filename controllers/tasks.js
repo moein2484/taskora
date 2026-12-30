@@ -1,10 +1,11 @@
 import { Project, Task } from "../models/index.js";
 import AppError from "../utils/AppError.js";
+import { Op } from "sequelize";
 import {
   createTaskSchema,
   updateTaskSchema,
 } from "../validators/taskValidator.js";
-
+import { getFutureDate, getPastDate } from "../utils/helper.js";
 const createTask = async (req, res, next) => {
   const { title, description, status, priority, due_date, project_id } =
     await createTaskSchema.validate(req.body, {
@@ -33,7 +34,7 @@ const createTask = async (req, res, next) => {
 };
 const getTasksByProject = async (req, res, next) => {
   const { projectId } = req.params;
-  console.log({projectId})
+  console.log({ projectId });
   const project = await Project.findByPk(projectId);
   if (!project) {
     return res.status(404).json({ message: "پروژه یافت نشد" });
@@ -54,7 +55,7 @@ const deleteTask = async (req, res, next) => {
   if (!task) {
     throw new AppError("این تسک یاقت نشد", 409);
   }
-  if (task.assignee_id != req.user.id) {   
+  if (task.assignee_id != req.user.id) {
     throw new AppError("شما اجازه دسترسی به این تسک را ندارید", 403);
   }
   const result = await Task.destroy({ where: { id } });
@@ -62,8 +63,8 @@ const deleteTask = async (req, res, next) => {
 };
 const updatedTask = async (req, res, next) => {
   const { id } = req.params;
-  const { title, description, status, priority, due_date } = await
-    updateTaskSchema.validate(req.body, {
+  const { title, description, status, priority, due_date } =
+    await updateTaskSchema.validate(req.body, {
       abortEarly: false,
       stripUnknown: true,
     });
@@ -80,4 +81,49 @@ const updatedTask = async (req, res, next) => {
     task,
   });
 };
-export { createTask, getTasksByProject, deleteTask ,updatedTask };
+const getTaskStatistics = async (req, res, next) => {
+  const { period } = req.query;
+  const today = new Date();
+  const pastDate = getPastDate(period);
+  const futureDate = getFutureDate(period);
+  const tasks = await Task.findAll({
+    where: {
+      assignee_id: req.user.id,
+      due_date: {
+        [Op.between]: [
+          today.toISOString().slice(0, 10),
+          futureDate.toISOString().slice(0, 10),
+          // pastDate.toISOString().slice(0, 10),
+        ],
+      },
+    },
+  });
+  return res.status(200).json({
+    tasks,
+  });
+};
+const getStatistics = async (req, res, next) => {
+  const project = await Project.count({
+    where: { user_id: req.user.id },
+  });
+  const taskStatistics = await Task.count({
+    attributes: ["status"],
+    group: ["status"],
+    where: {
+      assignee_id: req.user.id,
+    },
+  });
+
+  return res.status(200).json({
+    taskStatistics,
+    project,
+  });
+};
+export {
+  createTask,
+  getTasksByProject,
+  deleteTask,
+  updatedTask,
+  getTaskStatistics,
+  getStatistics,
+};

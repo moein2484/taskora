@@ -40,7 +40,7 @@ Project.init(
     modelName: "Project",
     tableName: "projects",
     timestamps: true,
-    paranoid: true,
+    // paranoid: true,
   }
 );
 
