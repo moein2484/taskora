@@ -2,6 +2,7 @@ import e from "express";
 import {
   createProject,
   deleteProject,
+  getProjecAllDetails,
   getProjectTask,
   getProjectUser,
   updateProject,
@@ -12,6 +13,9 @@ projectRouter
   .route("/")
   .post(getUser, createProject)
   .get(getUser, getProjectUser);
+projectRouter
+  .route("/projecAllDetails")
+  .get( getProjecAllDetails);
 projectRouter.route("/taskCount").get(getUser, getProjectTask);
 projectRouter
   .route("/:projectId")

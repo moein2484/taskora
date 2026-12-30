@@ -1,5 +1,5 @@
-import { col, fn, literal } from "sequelize";
-import { Project, Task } from "../models/index.js";
+import { col, fn, literal, Op } from "sequelize";
+import { Project, Task, User } from "../models/index.js";
 import AppError from "../utils/AppError.js";
 import {
   createProjectSchema,
@@ -92,10 +92,41 @@ const getProjectTask = async (req, res) => {
     project,
   });
 };
+const getProjecAllDetails = async (req, res, next) => {
+  const search = String(req.query.search ?? "").trim();
+  console.log({ search });
+  const where = {};
+  if (search) {
+    where.title = { [Op.like]: `%${search}%` };
+  }
+
+  const projectList = await Project.findAll({
+    where,
+    attributes: [
+      "id",
+      "title",
+      "description",
+      [fn("COUNT", col("tasks.id")), "taskCount"],
+      [
+        literal("COUNT(CASE WHEN tasks.status = 'done' THEN 1 END)"),
+        "doneCount",
+      ],
+    ],
+    include: [
+      { model: User, as: "owner", attributes: ["first_name", "last_name"] },
+      { model: Task, as: "tasks", attributes: [] },
+    ],
+    group: ["Project.id"],
+  });
+  return res.status(200).json({
+    projectList,
+  });
+};
 export {
   createProject,
   getProjectUser,
   deleteProject,
   updateProject,
   getProjectTask,
+  getProjecAllDetails,
 };
