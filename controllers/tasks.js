@@ -1,6 +1,6 @@
-import { Project, Task } from "../models/index.js";
+import { Project, Task, User } from "../models/index.js";
 import AppError from "../utils/AppError.js";
-import { Op } from "sequelize";
+import { Op, fn, col } from "sequelize";
 import {
   createTaskSchema,
   updateTaskSchema,
@@ -34,7 +34,6 @@ const createTask = async (req, res, next) => {
 };
 const getTasksByProject = async (req, res, next) => {
   const { projectId } = req.params;
-  console.log({ projectId });
   const project = await Project.findByPk(projectId);
   if (!project) {
     return res.status(404).json({ message: "پروژه یافت نشد" });
@@ -44,7 +43,7 @@ const getTasksByProject = async (req, res, next) => {
       .status(403)
       .json({ message: "شما اجازه دسترسی به این پروژه را ندارید" });
   }
-  const tasks = await Task.findAll({ where: { project_id: projectId } });
+  const tasks = await Task.findAll({ where: { project_id: projectId }  });
   return res
     .status(200)
     .json({ message: "تسک‌ها با موفقیت دریافت شدند", tasks });
@@ -122,7 +121,9 @@ const getStatistics = async (req, res, next) => {
     statistics,
   });
 };
+
 export {
+  
   createTask,
   getTasksByProject,
   deleteTask,

@@ -1,4 +1,5 @@
-import { Project } from "../models/index.js";
+import { col, fn, Model } from "sequelize";
+import { Project, Task } from "../models/index.js";
 import AppError from "../utils/AppError.js";
 import {
   createProjectSchema,
@@ -69,5 +70,28 @@ const updateProject = async (req, res) => {
     project,
   });
 };
-
-export { createProject, getProjectUser, deleteProject, updateProject };
+const getProjectTask = async (req, res) => {
+  const project = await Project.findAll({
+    where: {
+      user_id: req.user.id,
+    },
+    attributes: [
+      "id",
+      "title",
+      "description",
+      [fn("COUNT", col("tasks.id")), "taskCount"],
+    ],
+    include: [{ model: Task, as: "tasks", attributes: [] }],
+    group: ["Project.id", "Project.title", "Project.description"],
+  });
+  return res.status(200).json({
+    project,
+  });
+};
+export {
+  createProject,
+  getProjectUser,
+  deleteProject,
+  updateProject,
+  getProjectTask,
+};

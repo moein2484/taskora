@@ -2,6 +2,7 @@ import e from "express";
 import {
   createProject,
   deleteProject,
+  getProjectTask,
   getProjectUser,
   updateProject,
 } from "../controllers/project.js";
@@ -11,6 +12,9 @@ projectRouter
   .route("/")
   .post(getUser, createProject)
   .get(getUser, getProjectUser);
+projectRouter
+  .route("/taskCount")
+  .get(getUser, getProjectTask);
 projectRouter
   .route("/:projectId")
   .delete(getUser, deleteProject)
