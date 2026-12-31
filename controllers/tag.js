@@ -1,4 +1,4 @@
-import { Tag } from "../models/index.js";
+import { Tag, Task } from "../models/index.js";
 import AppError from "../utils/AppError.js";
 import {
   createTagSchema,
@@ -49,4 +49,21 @@ const deleteTag = async (req, res) => {
     message: "تگ با موفقیت حذف شد",
   });
 };
-export { createTag, updateTag, deleteTag };
+const addTagToTask = async (req, res) => {
+  const { tagId, taskId } = req.body;
+  const task = await Task.findByPk(taskId);
+  if (!task) {
+    throw new AppError("تسک پیدا نشد", 404);
+  }
+  if (task.assignee_id != req.user.id) {
+    throw new AppError("شما اجازه دسترسی به این تسک را ندارید", 403);
+  }
+  const tag = await Tag.findByPk(tagId);
+  if (!tag) {
+    throw new AppError("تگ پیدا نشد", 404);
+  }
+  await task.addTag(tag);
+  return res.status(200).json({ message: "تگ به تسک اضافه شد" });
+};
+
+export { createTag, updateTag, deleteTag ,addTagToTask };

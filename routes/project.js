@@ -15,7 +15,7 @@ projectRouter
   .get(getUser, getProjectUser);
 projectRouter
   .route("/projecAllDetails")
-  .get( getProjecAllDetails);
+  .get(getUser, getProjecAllDetails);
 projectRouter.route("/taskCount").get(getUser, getProjectTask);
 projectRouter
   .route("/:projectId")

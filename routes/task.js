@@ -19,5 +19,5 @@ routerTask
   .patch(getUser, updatedTask);
 routerTask.route("/project/:projectId").get(getUser, getTasksByProject);
 routerTask.route("/statistics").get(getUser, getStatistics);
-routerTask.route("/backward").get(getTaskBackward);
+routerTask.route("/backward").get(getUser, getTaskBackward);
 export default routerTask;
