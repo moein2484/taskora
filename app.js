@@ -7,6 +7,7 @@ import authRouter from "./routes/auth.js";
 import projectRouter from "./routes/project.js";
 import taskRouter from "./routes/task.js";
 import userRouter from "./routes/user.js";
+import tagRouter from "./routes/tag.js";
 const app = e();
 app.use(cors());
 app.use(e.json());
@@ -16,6 +17,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/project", projectRouter);
 app.use("/api/task", taskRouter);
 app.use("/api/user", userRouter);
+app.use("/api/tag", tagRouter);
 app.use((req, res, next) => next(new AppError("مسیر پیدا نشد", 404)));
 app.use(errorHandler); // همیشه آخر
 export default app;
